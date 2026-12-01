@@ -24,49 +24,55 @@ enum class LeaveCategory(@StringRes val labelRes: Int) {
     KEPERLUAN_KELUARGA(R.string.kategori_keluarga),
 }
 
+enum class MappingKind(@StringRes val labelRes: Int) {
+    INSTRUKTUR(R.string.mapping_instructor),
+    MAHASISWA(R.string.mapping_student),
+}
+
 data class User(
     val id: String,
     val name: String,
     val identifier: String,
     val role: Role,
-    val studyProgram: String = "",
-    val secondary: String = "",
-    val courseCodes: List<String> = emptyList(),
+    val email: String = "",
+    val isActive: Boolean = true,
+    val isRegistered: Boolean = true,
 )
 
-data class Course(
+data class CourseSection(
     val id: String,
     val code: String,
     val name: String,
     val classDay: String,
-    val startTime: String,
-    val endTime: String,
-    val sks: Int = 0,
-    val semester: String = "",
-)
+    val sectionCode: String = "",
+) {
+    val displayName: String get() = "$name • Kelas $sectionCode"
+}
 
 data class LeaveRequest(
     val id: String,
     val studentId: String,
     val studentName: String,
     val studentIdentifier: String,
-    val course: Course,
+    val course: CourseSection,
     val classDate: String,
     val category: LeaveCategory,
-    val reason: String,
     val status: LeaveStatus,
     val submittedAt: String,
     val note: String? = null,
-    val evidenceName: String? = null,
-    val evidenceUri: String? = null,
+    val hasEvidence: Boolean = false,
     val decidedBy: String? = null,
     val decidedAt: String? = null,
 )
 
-data class AuditEntry(
+data class Mapping(
     val id: String,
-    val actor: String,
-    val action: String,
-    val detail: String,
-    val time: String,
+    val kind: MappingKind,
+    val course: CourseSection,
+    val user: User,
+)
+
+data class RegistrationResult(
+    val name: String,
+    val email: String,
 )
