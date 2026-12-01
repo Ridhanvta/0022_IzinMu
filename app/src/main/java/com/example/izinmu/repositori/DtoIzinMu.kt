@@ -1,6 +1,9 @@
 package com.example.izinmu.repositori
 
-data class ApiEnvelope<T>(val data: T? = null)
+data class ApiEnvelope<T>(
+    val data: T? = null,
+    val message: String? = null,
+)
 
 data class ApiDaftar<T>(
     val data: List<T> = emptyList(),
@@ -19,9 +22,22 @@ data class ApiErrorEnvelope(val error: ApiErrorBody? = null)
 data class ApiErrorBody(
     val code: String? = null,
     val message: String? = null,
+    val details: List<ApiErrorDetail>? = null,
+)
+
+data class ApiErrorDetail(
+    val row: Int? = null,
+    val field: String? = null,
+    val message: String? = null,
 )
 
 data class LoginBody(val email: String, val password: String)
+
+data class RegisterBody(
+    val identityNo: String,
+    val email: String,
+    val password: String,
+)
 
 data class AuthDto(
     val accessToken: String,
@@ -40,6 +56,7 @@ data class UserDto(
     val email: String? = null,
     val role: String = "STUDENT",
     val isActive: Boolean = true,
+    val isRegistered: Boolean = true,
     val createdAt: String? = null,
     val updatedAt: String? = null,
 )
@@ -48,28 +65,33 @@ data class CourseDto(
     val courseId: Long? = null,
     val courseCode: String = "",
     val courseName: String = "",
-    val classDay: String? = null,
-    val startTime: String? = null,
-    val endTime: String? = null,
-    val sks: Int? = null,
-    val semester: String? = null,
-    val instructors: List<UserDto>? = null,
 )
+
+data class SectionDto(
+    val courseSectionId: Long? = null,
+    val courseId: Long? = null,
+    val courseCode: String = "",
+    val courseName: String = "",
+    val sectionCode: String = "",
+    val classDay: String = "",
+)
+
+data class ImportDto(val processed: Int = 0, val kind: String = "")
+data class AssignmentBody(val instructorUserId: Long)
 
 data class LeaveRequestDto(
     val leaveRequestId: Long? = null,
     val student: UserDto? = null,
     val course: CourseDto? = null,
+    val courseSection: SectionDto? = null,
     val category: String = "SICK",
     val classDate: String = "",
-    val reason: String? = null,
     val status: String = "SUBMITTED",
     val submittedAt: String? = null,
     val reviewedAt: String? = null,
     val reviewedBy: UserDto? = null,
     val instructorNote: String? = null,
     val hasEvidence: Boolean = false,
-    val evidenceName: String? = null,
     val evidencePath: String? = null,
     val updatedAt: String? = null,
 )
@@ -84,25 +106,31 @@ data class CreateUserBody(
     val role: String,
 )
 
-data class AssignInstructorBody(val instructorUserId: Long)
+data class UpdateUserBody(
+    val identityNo: String? = null,
+    val fullName: String? = null,
+    val email: String? = null,
+    val role: String? = null,
+    val isActive: Boolean? = null,
+)
+
+data class DeleteUserDto(
+    val userId: Long? = null,
+    val deleted: Boolean = false,
+    val isActive: Boolean = false,
+)
 
 data class MappingDto(
     val mappingId: Long? = null,
+    val kind: String? = null,
     val course: CourseDto? = null,
+    val courseSection: SectionDto? = null,
     val user: UserDto? = null,
+    val createdAt: String? = null,
 )
 
 data class TimeDto(
     val serverTime: String? = null,
     val serverDate: String? = null,
     val timezone: String? = null,
-)
-
-data class AuditDto(
-    val auditId: Long? = null,
-    val actor: String? = null,
-    val actorName: String? = null,
-    val action: String? = null,
-    val detail: String? = null,
-    val createdAt: String? = null,
 )
