@@ -1,181 +1,107 @@
-# IzinMu — Sistem Perizinan Perkuliahan
+# IzinMu — Aplikasi Android
 
-Aplikasi Android untuk pengajuan izin ketidakhadiran mahasiswa per mata kuliah, peninjauan oleh Instruktur, dan pengelolaan data oleh Admin TU Prodi.
+Aplikasi untuk tiga peran: Mahasiswa, Instruktur, dan Admin TU Prodi. Implementasi ini mengikuti SRS rev.02 dan backend baru di `../BackendTugasAkhir`.
 
-Proyek ini disusun bertahap untuk memenuhi Tugas Akhir mata kuliah Pemrograman Aplikasi Mobile (PAM). SRS, diagram, dan keputusan teknis diperlakukan sebagai acuan; kode yang belum diimplementasikan tidak diklaim selesai.
+## Perilaku aplikasi
 
-## Status
+- Mahasiswa registrasi menggunakan NIM tepat 11 digit yang telah diimpor dari KRS, email `@mail.umy.ac.id`, dan kata sandi minimal delapan karakter. Nama mengikuti KRS. Akun langsung aktif setelah registrasi berhasil.
+- Mahasiswa memilih kelas paralel yang dipetakan kepadanya. Pengajuan hanya pada hari H sesuai hari kelas, dengan bukti JPG/JPEG/PNG maksimal 5 MB. Pengajuan berstatus Diajukan dapat diubah atau dihapus oleh pemiliknya.
+- Instruktur melihat kelas yang ditugaskan dan memberi keputusan final dengan catatan opsional.
+- Admin mengimpor CSV Jadwal dan CSV KRS dari menu Impor CSV. Penugasan Instruktur dilakukan secara manual per kelas pada menu Penugasan. Pemetaan mahasiswa ditampilkan sebagai data baca dari KRS.
+- Admin menambahkan/mengubah akun Instruktur dan menonaktifkan akun. Tidak ada aktivasi manual mahasiswa atau penghapusan permanen akun.
+- Riwayat memiliki pencarian, filter status/kategori/tanggal, dan halaman berisi sepuluh pengajuan. Admin dapat membaca seluruh pengajuan dan bukti untuk audit.
+- Konfirmasi logout memanggil pencabutan sesi backend sebelum kembali ke login. Riwayat tetap tersimpan.
 
-| Tahap | Isi | Status |
-|---|---|---|
-| 1 | Audit SRS, diagram, pedoman, dan proyek awal | Selesai |
-| 2 | SRS v0.3, diagram, arsitektur, kontrak API, skema database | Selesai |
-| 3 | Backend: database, migrasi, auth, RBAC, health | Berikutnya |
-| 4 | Android: fondasi, sesi, navigasi, UI per role | Belum |
-| 5 | Fitur CRUDS, unggah/baca bukti, keputusan | Belum |
-| 6 | Integrasi R2, deployment Cloud Run, pengujian | Belum |
+## Backend yang digunakan
 
-**Kondisi saat ini:** aplikasi Android masih berupa template Compose (`Greeting`). Belum ada backend, autentikasi, API, unggah foto, atau fitur perizinan yang berjalan. Dokumen dan migrasi database sudah disiapkan untuk Tahap 3.
+Gunakan [BackendTugasAkhir](../BackendTugasAkhir/README.md), bukan direktori `TugasAkhir/backend` yang merupakan implementasi lama. Backend terbaru memakai PostgreSQL, kelas paralel, dua impor CSV, foto privat pada server, dan sesi yang dapat dicabut.
 
-## Dokumen
-
-- [Audit awal](docs/01-audit.md)
-- [Arsitektur](docs/02-architecture.md)
-- [Skema database](docs/03-database.md)
-- [Kontrak API](docs/04-api-contract.md)
-- [Keputusan arsitektur](docs/05-decisions.md)
-- SRS v0.3: `../SRS Sistem Perizinan Perkuliahan v0.3.docx`
-- Diagram: `../Diagram/`
-
-## Stack
-
-### Android
-
-- Kotlin 2.2.10, Java 21
-- Jetpack Compose, Material 3
-- MVVM, `StateFlow`
-- `androidx.navigation:navigation-compose`
-- OkHttp, Retrofit, Kotlin Serialization
-- Coil
-- Tanpa Room
-
-### Backend (rencana Tahap 3)
-
-- Node.js 24, Express 5, JavaScript ESM
-- PostgreSQL 15+ (Supabase)
-- `pg`, `jsonwebtoken`, `bcrypt`
-- Cloudflare R2 melalui S3-compatible API
-- Cloud Run + Secret Manager
-
-## Struktur repositori
-
-```text
-IzinMu/
-├── Diagram/                 # Sumber dan PNG Use Case, Activity, ERD
-├── SRS Sistem Perizinan Perkuliahan v0.3.docx
-├── TugasAkhir/
-│   ├── app/                 # Aplikasi Android
-│   ├── backend/
-│   │   └── migrations/      # 001_init.up.sql / .down.sql
-│   ├── docs/                # Audit, arsitektur, database, API, keputusan
-│   ├── gradle/
-│   ├── README.md
-│   └── ...
-└── materi/                  # Materi perkuliahan (referensi)
+```sh
+cd ../BackendTugasAkhir
+npm install
+cp .env.example .env
+# Isi DATABASE_URL dan JWT_ACCESS_SECRET dalam .env.
+npm run migrate
+# Buat Admin awal sesuai README backend.
+npm start
 ```
+
+Impor Jadwal lebih dahulu, kemudian KRS. Contoh file tersedia di `../BackendTugasAkhir/examples/`. Instruktur tidak perlu dicantumkan dalam CSV.
 
 ## Menjalankan Android
 
-Prasyarat:
-
-- Android Studio terbaru
-- JDK 21
-- Android SDK 37 (compileSdk/targetSdk)
-- Perangkat/emulator Android 7.0+ (`minSdk 24`)
-
-Build:
-
-```bash
-cd TugasAkhir
-./gradlew assembleDebug
-```
-
-Hasil: `app/build/outputs/apk/debug/app-debug.apk`.
-
-Menjalankan di perangkat:
-
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-Saat ini aplikasi hanya menampilkan layar template; belum ada alur login atau data.
-
-## Backend
-
-Backend belum diimplementasikan. Pada Tahap 3 akan tersedia:
-
-```bash
-cd backend
-npm install
-cp .env.example .env        # isi nilai lokal; jangan commit
-npm run migrate
-npm run dev
-```
-
-Variabel yang direncanakan (nama saja, tanpa nilai):
+Buka direktori ini melalui Android Studio. Base URL bawaan emulator Android:
 
 ```text
-NODE_ENV
-PORT
-DATABASE_URL
-JWT_SECRET
-JWT_ACCESS_TTL_SECONDS
-JWT_REFRESH_TTL_SECONDS
-APP_TIMEZONE
-R2_ENDPOINT
-R2_ACCESS_KEY_ID
-R2_SECRET_ACCESS_KEY
-R2_BUCKET
-R2_REGION
-MAX_EVIDENCE_BYTES
+http://10.0.2.2:3000/api/v1/
 ```
 
-Tidak ada kredensial di repository. Jangan menaruh `DATABASE_URL`, `JWT_SECRET`, atau kunci R2 di APK, kode sumber, atau file yang di-commit.
+Untuk perangkat fisik atau alamat lain, gunakan properti Gradle `IZINMU_API_BASE_URL`, misalnya:
 
-## Database
+```sh
+./gradlew :app:assembleDebug -PIZINMU_API_BASE_URL=http://192.168.1.10:3000/api/v1/
+```
 
-Migrasi awal membuat enam tabel:
+Alamat tersebut harus menunjuk ke backend terbaru. Database lama tidak kompatibel dengan skema kelas paralel; gunakan migrasi dan database backend baru.
 
-- `users`
-- `courses`
-- `course_instructors`
-- `course_enrollments`
-- `leave_requests`
-- `refresh_tokens`
+## Struktur
 
-Detail kolom, constraint, indeks, dan kebijakan hapus ada di [docs/03-database.md](docs/03-database.md). Migrasi telah diuji pada PostgreSQL 15 lokal: up, constraint utama, dan down berhasil.
+- `model`: model peran, kelas paralel, pengajuan, dan pemetaan.
+- `repositori`: Retrofit, DTO, konversi model, unggah CSV/foto, sesi terenkripsi Android Keystore, dan refresh token.
+- `viewmodel`: StateFlow dan alur operasi.
+- `view`: Compose Material 3 untuk ketiga peran.
+- `uicontroller`: navigasi dan pembatasan menu per peran.
 
-## Aturan produk
+## Pemeriksaan
 
-- Role: `STUDENT`, `INSTRUCTOR`, `ADMIN`.
-- Status: `SUBMITTED` (Diajukan), `APPROVED` (Disetujui), `REJECTED` (Ditolak).
-- Kategori: `SICK`, `ACADEMIC`, `EMERGENCY`, `FAMILY`.
-- Pengajuan hanya H-1 sampai H menurut waktu server Asia/Jakarta dan harus sesuai hari kuliah.
-- Bukti foto wajib: JPG/JPEG/PNG, maksimum 5 MB.
-- Mahasiswa hanya dapat mengubah/menghapus pengajuan saat `SUBMITTED`.
-- Instruktur hanya melihat/memutuskan mata kuliah yang diampu.
-- Admin mengelola akun, mata kuliah, dan pemetaan; audit bersifat baca.
-- Satu pengajuan per mahasiswa, mata kuliah, dan tanggal kuliah.
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+```
 
-## Kepatuhan Pedoman PAM
+Hasil verifikasi 28 November 2026: `assembleDebug` dan `lintDebug` berhasil, 10 unit test lulus, dan 11 instrumentation test lulus pada emulator Pixel 10 Pro API 36.
 
-| Butir | Rencana |
-|---|---|
-| README | Dokumen ini |
-| Minimal 30 commit | Diusahakan bertahap per tahap/fitur |
-| Navigator Compose | `navigation-compose` (ADR-007) |
-| MVVM | ViewModel + StateFlow + repository |
-| Minimal 4 entitas | 6 tabel |
-| 5 fitur CRUDS | Akun, mata kuliah, pemetaan, pengajuan, keputusan |
-| Tanpa Room | Tidak ada Room/database lokal |
-| Simpan/baca file lokal | Cache foto sementara + pemilih kamera/galeri |
+Aturan NIM tepat 11 digit diterapkan setelah verifikasi tersebut; jalankan kembali pemeriksaan sebelum rilis.
 
-## Keamanan
+- 10 unit test terdiri atas 7 pengujian kontrak Retrofit/OkHttp, 2 pengujian tanggal, dan 1 contoh bawaan Android.
+- 11 instrumentation test terdiri atas 9 pengujian layar Compose, 1 contoh bawaan, dan 1 uji integrasi terhadap backend PostgreSQL nyata.
+- Pengujian kontrak memeriksa format kelas paralel, multipart pengajuan, dua jenis CSV, penugasan Instruktur, registrasi KRS, pemetaan, dan logout. Pengujian ini memakai server HTTP lokal (mock), sehingga tidak membuktikan integrasi backend nyata.
+- Pengujian layar Compose memeriksa tampilan dan callback utama setiap peran pada perangkat/emulator.
+- `RealBackendIntegrationTest` menjalankan repositori Android sebenarnya pada emulator terhadap backend yang berjalan. Uji ini mencakup login Admin, impor jadwal/KRS, impor gagal atomik, Instruktur dan penugasan kelas, registrasi, cakupan Mahasiswa, pengajuan hari H dengan bukti, ubah/hapus, refresh token, keputusan final Instruktur, audit Admin, penonaktifan, dan logout.
 
-- Backend adalah otoritas autentikasi, role, ownership, pemetaan, dan validasi tanggal.
-- Access token 15 menit; refresh token 7 hari, disimpan sebagai hash, dirotasi.
-- Bukti foto berada di bucket R2 privat; dibaca melalui backend, bukan URL publik.
-- Password di-hash bcrypt; tidak pernah dikembalikan API.
-- Log tidak memuat token, password, atau isi berkas.
-- `.env`, `local.properties`, dan artefak build tidak di-commit.
+Menjalankan uji integrasi nyata:
 
-## Roadmap
+```sh
+./gradlew :app:connectedDebugAndroidTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.example.izinmu.RealBackendIntegrationTest
+```
 
-1. **Tahap 3:** backend Express, koneksi Supabase, migration runner, register/login/refresh/logout, middleware auth/RBAC, health, CLI admin.
-2. **Tahap 4:** Android session store, API client, navigasi per role, layar login/register/pending, kerangka home.
-3. **Tahap 5:** daftar/detail pengajuan, form + kamera/galeri, edit/hapus, keputusan instruktur, CRUD admin, pemetaan.
-4. **Tahap 6:** R2, deployment Cloud Run, integration test, dokumentasi akhir dan demo.
+Backend harus aktif di `http://10.0.2.2:3000` dengan Admin `admin.e2e@umy.ac.id` / `AdminE2E123!`. Kredensial dapat diganti melalui argumen `izinmuAdminEmail` dan `izinmuAdminPassword`. Bila `/health` tidak tersedia, uji dilewati dengan `Assume`, bukan dinyatakan lulus. Batas autentikasi backend adalah 30 permintaan per 15 menit per alamat IP; untuk pengujian berulang, jalankan ulang backend atau tunggu jendela berikutnya. Backend memiliki 14 pengujian integrasi PostgreSQL tersendiri.
 
-## Lisensi dan atribusi
+Dokumen pada `docs/01-audit.md` adalah catatan audit awal. Dokumen arsitektur, database, kontrak API, dan keputusan lainnya sudah diarahkan ke implementasi terbaru.
 
-Proyek akademik. Materi, merek, dan layanan pihak ketiga mengikuti ketentuan masing-masing.
+## Progress Mingguan (Weekly Progress)
+
+Berikut progres pengembangan IzinMu yang dimulai pada 13 November 2026, sesuai awal Pertemuan 9. Progres disusun bertahap berdasarkan pekerjaan proyek.
+
+### Minggu 1 (13–19 November 2026)
+
+- **Inisialisasi proyek Android** (`7e93ad3`): membuat fondasi aplikasi Android dengan Jetpack Compose.
+
+### Minggu 2 (20–26 November 2026)
+
+- **Fondasi arsitektur dan database** (`41505a9`, `30ac80d`, `f3ecef9`): mendokumentasikan arsitektur Android dan backend, rancangan database PostgreSQL, serta skema awal dan rollback.
+- **Kontrak API dan keputusan teknis** (`d1bf720`, `88c3d93`, `c7bbc0c`): mencatat kontrak API, keputusan arsitektur, dan hasil audit kebutuhan terhadap implementasi awal.
+- **Integrasi REST dan sesi** (`6bf1746`, `18c143f`): menambahkan dependensi jaringan, lapisan data REST, dan pengelolaan sesi aplikasi.
+- **Navigasi dan layar berdasarkan peran** (`93c532a`, `bdac459`): membangun navigasi dan layar awal untuk Mahasiswa, Instruktur, serta Admin TU Prodi.
+
+### Minggu 3 (27 November–3 Desember 2026, berjalan)
+
+- **Fondasi backend**: menyiapkan server Express, konfigurasi PostgreSQL, migrasi skema, validasi request, dan pemeriksaan kesehatan koneksi.
+- **Akses akun**: mengimplementasikan registrasi Mahasiswa berdasarkan NIM KRS tepat 11 digit dan email `@mail.umy.ac.id`, login, refresh token, logout, serta penonaktifan sesi.
+- **Data akademik Admin**: memisahkan impor CSV Jadwal dari impor CSV KRS, memvalidasi isi file secara atomik, menetapkan Instruktur secara manual per kelas, dan menampilkan pemetaan Mahasiswa yang berasal dari KRS.
+- **Pengajuan Mahasiswa**: menghubungkan pilihan kelas paralel, validasi hari H, unggah bukti foto, serta perubahan atau penghapusan selama status masih Diajukan.
+- **Peninjauan dan audit**: membatasi daftar pengajuan Instruktur pada kelas yang ditugaskan, menyimpan keputusan final dengan catatan opsional, dan menyediakan akses baca seluruh pengajuan beserta bukti untuk Admin.
+- **Integrasi Android**: menyelaraskan DTO dan repository dengan API terbaru, lalu menghubungkan layar login/registrasi, pengajuan, riwayat, peninjauan, impor CSV, pemetaan, pengelolaan akun, dan audit untuk ketiga peran.
+- **Pembaruan Android (1 Desember)** (`a449a52`, `eb05b56`, `ad20490`, `53a9ce0`, `72c54f3`, `f05b7a3`, `c4e06b2`, `d27ebdd`): memperbarui string UI, titik masuk aplikasi, model data, kontrak API dan DTO, sinkronisasi refresh token, operasi repository, serta penyimpanan sesi terenkripsi. Setiap commit berisi satu file.
+- **Status verifikasi saat ini**: catatan pengujian 28 November menyebut 14 tes integrasi backend, 10 unit test Android, dan 11 instrumentation test. Perubahan validasi NIM tepat 11 digit diterapkan setelah verifikasi itu, sehingga pengujian terkait perlu dijalankan ulang.
+
