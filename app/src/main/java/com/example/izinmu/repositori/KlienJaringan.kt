@@ -28,11 +28,11 @@ class PenyegarToken(
 
     override fun authenticate(route: Route?, response: Response): Request? {
         val path = response.request.url.encodedPath
-        if (path.endsWith("/auth/login") || path.endsWith("/auth/refresh")) return null
+        if (path.endsWith("/auth/login") || path.endsWith("/auth/refresh") || path.endsWith("/auth/register")) return null
         if (jumlahPercobaan(response) >= 2) return null
 
-        val refresh = sesi.refreshToken() ?: return null
         return synchronized(this) {
+            val refresh = sesi.refreshToken() ?: return null
             val terbaru = sesi.accessToken()
             val header = response.request.header("Authorization")
             if (!terbaru.isNullOrBlank() && header != "Bearer $terbaru") {
@@ -84,7 +84,7 @@ class InterceptorSesi(private val sesi: SesiIzinMu) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
         val path = request.url.encodedPath
-        if (path.endsWith("/auth/login") || path.endsWith("/auth/refresh")) {
+        if (path.endsWith("/auth/login") || path.endsWith("/auth/refresh") || path.endsWith("/auth/register")) {
             return chain.proceed(request)
         }
         val token = sesi.accessToken()
